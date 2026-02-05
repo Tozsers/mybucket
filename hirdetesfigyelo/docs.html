@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<!--
+  docs.html
+  This documentation explains the agent-based architecture, how each agent
+  works, and how to add new sites. Every section includes narrative comments
+  so it doubles as a tutorial.
+-->
+<html lang="hu">
+  <head>
+    <!-- Meta information for proper rendering and responsiveness. -->
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Hirdetésfigyelő dokumentáció</title>
+    <style>
+      /* Simple styling to make the tutorial readable. */
+      body {
+        font-family: Arial, sans-serif;
+        line-height: 1.6;
+        margin: 2rem;
+        color: #222;
+      }
+      h1, h2, h3 {
+        color: #0b3d91;
+      }
+      code {
+        background: #f4f4f4;
+        padding: 2px 4px;
+        border-radius: 4px;
+      }
+      pre {
+        background: #f4f4f4;
+        padding: 1rem;
+        border-radius: 6px;
+        overflow-x: auto;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- High-level overview of the system. -->
+    <h1>Hirdetésfigyelő – Agent-alapú hardver monitor</h1>
+    <p>
+      <!-- Explain the core idea in plain language. -->
+      Ez a projekt több magyar weboldalt figyel, és új hardver hirdetéseket
+      gyűjt össze. A feldolgozást különálló “ügynökök” végzik, így a rendszer
+      moduláris és könnyen bővíthető.
+    </p>
+
+    <!-- Architecture section. -->
+    <h2>Architektúra áttekintés</h2>
+    <p>
+      <!-- Describe the pipeline flow. -->
+      A fő folyamat egy ciklus: <strong>gyűjtés → szűrés → állapotkezelés → értesítés</strong>.
+      Minden lépést külön ügynök végez, így a felelősségek tiszták.
+    </p>
+
+    <ul>
+      <!-- List the agents with brief explanations. -->
+      <li><strong>CollectorAgent</strong>: Meghívja az egyes weboldal-scrapereket, és normalizált
+      listát ad vissza.</li>
+      <li><strong>FilterAgent</strong>: Kulcsszavak, ár- és fuzzy szűrés.</li>
+      <li><strong>StateAgent</strong>: JSON fájlban tárolja a már látott hirdetéseket.</li>
+      <li><strong>NotifyAgent</strong>: Ntfy HTTP POST segítségével küld értesítést.</li>
+      <li><strong>UIAgent</strong>: Tkinter GUI a vezérléshez, headless móddal kiegészítve.</li>
+    </ul>
+
+    <!-- Agent details section. -->
+    <h2>Ügynökök részletesen</h2>
+
+    <h3>CollectorAgent</h3>
+    <p>
+      <!-- Explain how to configure scrapers via config.yaml. -->
+      A CollectorAgent a <code>config.yaml</code> fájlban engedélyezett oldalakat tölti be.
+      Minden oldal saját Python fájlban található a <code>sites/</code> könyvtárban.
+    </p>
+
+    <h3>FilterAgent</h3>
+    <p>
+      <!-- Explain keyword and fuzzy matching behavior. -->
+      A szűrés egyszerű kulcsszavakra és árhatárokra épül. A fuzzy matching a
+      Python beépített <code>difflib</code> modulját használja, így nincs extra függőség.
+    </p>
+
+    <h3>StateAgent</h3>
+    <p>
+      <!-- Explain why state persistence matters. -->
+      A StateAgent a <code>data/seen.json</code> fájlban tárolja a már látott hirdetések azonosítóit.
+      Ennek köszönhetően újraindítás után sem küld ismét értesítést.
+    </p>
+
+    <h3>NotifyAgent</h3>
+    <p>
+      <!-- Explain the ntfy integration. -->
+      Az értesítés egy egyszerű HTTP POST az <code>ntfy</code> topic URL-re. A cím a hirdetés címéből,
+      a tartalom pedig az árból és URL-ből áll.
+    </p>
+
+    <h3>UIAgent</h3>
+    <p>
+      <!-- Explain the GUI and headless fallback. -->
+      A GUI Tkinter alapú, ahol a felhasználó indíthatja vagy leállíthatja a figyelést,
+      és módosíthatja a kulcsszavakat vagy az időközt. Ha nincs grafikus környezet,
+      automatikusan headless mód indul.
+    </p>
+
+    <!-- Section on adding a new site. -->
+    <h2>Új weboldal hozzáadása</h2>
+    <ol>
+      <li>
+        <!-- Step 1: add new file. -->
+        Hozz létre egy új fájlt a <code>sites/</code> könyvtárban (pl. <code>ujoldal.py</code>).
+      </li>
+      <li>
+        <!-- Step 2: implement scrape function. -->
+        Implementáld a <code>scrape(settings, session, logger)</code> függvényt, amely visszaadja a
+        listázott elemeket a következő kulcsokkal: <code>id</code>, <code>title</code>, <code>price</code>, <code>url</code>.
+      </li>
+      <li>
+        <!-- Step 3: update config. -->
+        Add hozzá a weboldalt a <code>config.yaml</code> <code>sites</code> szekciójához az URL-lel és
+        CSS szelektorokkal.
+      </li>
+    </ol>
+
+    <p>
+      <!-- Provide a code template for new sites. -->
+      Az alábbi minta segít új oldalt létrehozni:
+    </p>
+    <pre><code># sites/ujoldal.py
+from bs4 import BeautifulSoup
+from .utils import collect_by_selectors
+
+def scrape(settings, session, logger):
+    response = session.get(settings["url"], timeout=15)
+    response.raise_for_status()
+    soup = BeautifulSoup(response.text, "html.parser")
+    return list(collect_by_selectors(
+        soup,
+        "ujoldal",
+        settings.get("base_url", "https://..."),
+        settings.get("item_selector", ".item"),
+        settings.get("title_selector", "a"),
+        settings.get("price_selector", ".price"),
+    ))
+</code></pre>
+
+    <!-- Closing note. -->
+    <p>
+      Ha bármelyik oldal HTML struktúrája változik, elég a megfelelő szelektorokat
+      frissíteni a konfigurációban vagy a site fájlban.
+    </p>
+  </body>
+</html>

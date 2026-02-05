@@ -1,0 +1,92 @@
+# Configuration for the hardware listing monitor.
+# Adjust URLs and selectors to target specific categories or searches.
+
+interval_seconds: 300
+
+filters:
+  # Keywords used to match listing titles.
+  keywords:
+    - "RTX"
+    - "RX"
+    - "laptop"
+  # Price bounds in HUF (set null to disable).
+  min_price: null
+  max_price: 300000
+  # Fuzzy match threshold (0 disables fuzzy matching).
+  fuzzy_threshold: 0.65
+
+ntfy:
+  # Example: https://ntfy.sh/your-topic
+  url: ""
+
+sites:
+  hardverapro:
+    enabled: true
+    label: "Hardverapró"
+    url: "https://hardverapro.hu/aprok/hardver/videokartya/index.html"
+    item_selector: ".media"
+    title_selector: ".media-body a"
+    price_selector: ".price"
+  jofogas:
+    enabled: true
+    label: "Jófogás"
+    url: "https://www.jofogas.hu/magyarorszag/szamitastechnika"
+    item_selector: ".list-item"
+    title_selector: "a"
+    price_selector: ".price"
+  vatera:
+    enabled: true
+    label: "Vatera"
+    url: "https://www.vatera.hu/listings/index.php?q=videokartya"
+    item_selector: ".product-list-item"
+    title_selector: "a"
+    price_selector: ".price"
+  alza:
+    enabled: true
+    label: "Alza"
+    url: "https://www.alza.hu/pc-komponensek/18842862.htm"
+    item_selector: ".box"
+    title_selector: "a"
+    price_selector: ".price-box__price"
+  pcx:
+    enabled: true
+    label: "PCX"
+    url: "https://www.pcx.hu/videokartya"
+    item_selector: ".product"
+    title_selector: "a"
+    price_selector: ".price"
+  emag:
+    enabled: true
+    label: "eMAG"
+    url: "https://www.emag.hu/search/videokartya"
+    item_selector: ".card-item"
+    title_selector: "a"
+    price_selector: ".price"
+  ipon:
+    enabled: true
+    label: "iPon"
+    url: "https://ipon.hu/shop/group/videokartyak/517"
+    item_selector: ".product-box"
+    title_selector: "a"
+    price_selector: ".price"
+  aqua:
+    enabled: true
+    label: "Aqua"
+    url: "https://www.aqua.hu/szamitastechnika/videokartyak"
+    item_selector: ".product-item"
+    title_selector: "a"
+    price_selector: ".price"
+  mediamarkt:
+    enabled: true
+    label: "MediaMarkt"
+    url: "https://www.mediamarkt.hu/hu/category/_videok%C3%A1rty%C3%A1k-464070.html"
+    item_selector: ".product-wrapper"
+    title_selector: "a"
+    price_selector: ".price"
+  notebookhu:
+    enabled: true
+    label: "Notebook.hu"
+    url: "https://www.notebook.hu/videokartya"
+    item_selector: ".product-item"
+    title_selector: "a"
+    price_selector: ".price"
